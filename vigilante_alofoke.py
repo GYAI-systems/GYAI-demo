@@ -64,7 +64,7 @@ def enviar_correo(mensaje):
     msg["From"] = GMAIL_USER
     msg["To"] = DESTINATARIO
 
-        with smtplib.SMTP_SSL("smtp." + "gmail.com", 465) as server:
+    with smtplib.SMTP_SSL("smtp." + "gmail.com", 465) as server:
         server.login(GMAIL_USER, GMAIL_PASS)
         server.send_message(msg)
 

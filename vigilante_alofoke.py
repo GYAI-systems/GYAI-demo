@@ -31,7 +31,7 @@ def leer_chat_en_vivo(video_id, segundos=30):
         return ""
 
 def analizar_con_groq(texto_chat):
-            url = "https://api." + "groq." + "com/openai/v1/chat/completions"
+    url = "https://api." + "groq." + "com/openai/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {GROQ_KEY}",
         "Content-Type": "application/json"

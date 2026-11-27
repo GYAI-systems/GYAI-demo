@@ -53,7 +53,7 @@ def analizar_con_groq(texto_chat):
     }
     try:
         res = requests.post(url, headers=headers, json=data)
-        return res.json()["choices"]["message"]["content"].strip()
+        return res.json()["choices"][0]["message"]["content"].strip()
     except Exception as e:
         print("Error con Groq:", e)
         return "NADA"
@@ -64,7 +64,7 @@ def enviar_correo(mensaje):
     msg["From"] = GMAIL_USER
     msg["To"] = DESTINATARIO
 
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+    with smtplib.SMTP_SSL("://gmail.com", 465) as server:
         server.login(GMAIL_USER, GMAIL_PASS)
         server.send_message(msg)
 
@@ -79,3 +79,4 @@ if __name__ == "__main__":
             print("¡Alerta enviada a", DESTINATARIO, "!")
     else:
         print("Sin mensajes nuevos para analizar.")
+        

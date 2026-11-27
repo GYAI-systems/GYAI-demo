@@ -5,17 +5,16 @@ import smtplib
 import pytchat
 from email.mime.text import MIMEText
 
-GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
-GMAIL_USER = os.environ.get("GMAIL_USER", "yanixamalave6@gmail.com")
-GMAIL_PASS = os.environ.get("GMAIL_APP_PASSWORD", "")
+GROQ_KEY = os.environ.get("GROQ_API_KEY")
+GMAIL_USER = os.environ.get("GMAIL_USER")
+GMAIL_PASS = os.environ.get("GMAIL_APP_PASSWORD")
 DESTINATARIO = "yanixamalave6@gmail.com"
 
-# IMPORTANTE: Cuando empiece el directo, pega aquí las 11 letras/números del enlace de YouTube (después de v= o live/)
-VIDEO_ID = "PEGA_AQUI_EL_ID_DEL_ENVIVO"
+VIDEO_ID = "Dxi1CRQMQZo"
 
-def leer_chat_en_vivo(video_id, segundos=25):
+def leer_chat_en_vivo(video_id, segundos=30):
     if not video_id or "PEGA_AQUI" in video_id:
-        print("Aún no has puesto el VIDEO_ID del en vivo.")
+        print("Aún no has puesto el VIDEO_ID.")
         return ""
     try:
         chat = pytchat.create(video_id=video_id)
@@ -44,16 +43,20 @@ def analizar_con_groq(texto_chat):
                 "role": "system",
                 "content": (
                     "Eres el radar viral de La Casa de Alofoke 3. Analiza estos mensajes del chat en vivo. "
-                    "Si detectas una letra/código de premio en pantalla o que el chat explota por una pelea, "
-                    "caída, beso o momento viral, responde SOLO con: ALERTA: [resumen corto y directo]. "
-                    "Si es charla normal o saludos, responde SOLO: NADA."
+                    "Si detectas que la gente repite una letra/código/palabra de la frase del día, o reacciona a una "
+                    "pelea, caída, beso o momento viral, responde empezando con la palabra ALERTA: seguida de un resumen breve. "
+                    "Si es charla normal o saludos, responde únicamente: NADA"
                 )
             },
             {"role": "user", "content": texto_chat}
         ]
     }
-    res = requests.post(url, headers=headers, json=data).json()
-    return res["choices"]["message"]["content"].strip()
+    try:
+        res = requests.post(url, headers=headers, json=data)
+        return res.json()["choices"]["message"]["content"].strip()
+    except Exception as e:
+        print("Error con Groq:", e)
+        return "NADA"
 
 def enviar_correo(mensaje):
     msg = MIMEText(mensaje)
@@ -61,13 +64,13 @@ def enviar_correo(mensaje):
     msg["From"] = GMAIL_USER
     msg["To"] = DESTINATARIO
 
-    with smtplib.SMTP_SSL("://gmail.com", 465) as server:
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(GMAIL_USER, GMAIL_PASS)
         server.send_message(msg)
 
 if __name__ == "__main__":
     print("Iniciando radar de La Casa de Alofoke 3...")
-    mensajes = leer_chat_en_vivo(VIDEO_ID, segundos=25)
+    mensajes = leer_chat_en_vivo(VIDEO_ID, segundos=30)
     if mensajes:
         resultado = analizar_con_groq(mensajes)
         print("Análisis Groq:", resultado)
@@ -76,4 +79,3 @@ if __name__ == "__main__":
             print("¡Alerta enviada a", DESTINATARIO, "!")
     else:
         print("Sin mensajes nuevos para analizar.")
-  

@@ -31,7 +31,7 @@ def leer_chat_en_vivo(video_id, segundos=30):
         return ""
 
 def analizar_con_groq(texto_chat):
-    url = "https://groq.com"
+            url = "https://api." + "groq." + "com/openai/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {GROQ_KEY}",
         "Content-Type": "application/json"
@@ -64,7 +64,7 @@ def enviar_correo(mensaje):
     msg["From"] = GMAIL_USER
     msg["To"] = DESTINATARIO
 
-    with smtplib.SMTP_SSL("://gmail.com", 465) as server:
+        with smtplib.SMTP_SSL("smtp." + "gmail.com", 465) as server:
         server.login(GMAIL_USER, GMAIL_PASS)
         server.send_message(msg)
 
